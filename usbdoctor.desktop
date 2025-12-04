@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=USB Doctor PRO
+GenericName=USB Device Manager
+Comment=Comprehensive USB and external storage device management tool
+Exec=python3 /home/umairabbas/Documents/storage-doctor/main.py
+Icon=/home/umairabbas/Documents/storage-doctor/icon.png
+Terminal=false
+Categories=System;Utility;FileManager;
+Keywords=usb;storage;disk;format;bootable;
+StartupNotify=true
+MimeType=
+
