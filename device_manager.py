@@ -103,9 +103,7 @@ class DeviceManager(QObject):
         self.executor = executor
         self.devices: List[USBDevice] = []
         self.monitor_thread = None
-        self.refresh_timer = QTimer()
-        self.refresh_timer.timeout.connect(self.refresh_devices)
-        self.refresh_timer.start(2000)  # Refresh every 2 seconds
+        # Don't auto-refresh - only refresh on manual request or device events
     
     def start_monitoring(self):
         """Start monitoring for USB device changes."""
