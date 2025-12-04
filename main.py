@@ -17,7 +17,7 @@ from PyQt6.QtGui import QIcon
 # Add the project directory to the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from ui import USBDoctorMainWindow
+from ui.main_window import USBDoctorMainWindow
 
 
 def main():
