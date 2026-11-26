@@ -12,7 +12,7 @@ from ..widgets import Badge, DeviceIcon, ElidedLabel
 def disk_badges(disk: Disk):
     """(text, tone) badges that summarise a drive's state."""
     badges = []
-    if any("operating system" in r for r in disk.protection.reasons):
+    if disk.protection.system:
         badges.append(("System", "danger"))
     elif disk.protection.locked:
         badges.append(("Protected", "danger"))

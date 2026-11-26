@@ -23,6 +23,15 @@ class ProtectionTest(unittest.TestCase):
         self.assertEqual(level(disk("sda", tran="sata", rm=False)), LOCKED)
         self.assertEqual(level(disk("nvme0n1", tran="nvme", rm=False)), LOCKED)
 
+    def test_only_disks_running_the_os_are_marked_system(self):
+        data = parse_lsblk(lsblk_json(disk("sda", tran="sata", rm=False, children=[
+            part("sda1", "ext4", ["/mnt/data"])])))[0].protection
+        root = parse_lsblk(lsblk_json(disk("nvme0n1", tran="nvme", rm=False, children=[
+            part("nvme0n1p1", "ext4", ["/"])])))[0].protection
+        self.assertTrue(data.locked)
+        self.assertFalse(data.system)
+        self.assertTrue(root.system)
+
     def test_hotplug_flag_on_internal_sata_is_not_trusted(self):
         self.assertEqual(level(disk("sda", tran="sata", rm=True)), LOCKED)
 

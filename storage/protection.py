@@ -89,7 +89,7 @@ def evaluate_protection(disk: "Disk") -> Protection:
         )
 
     if locked:
-        return Protection(ProtectionLevel.LOCKED, locked)
+        return Protection(ProtectionLevel.LOCKED, locked, system=bool(system_mounts))
 
     caution = _os_signatures(disk)
     if caution:

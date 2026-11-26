@@ -40,6 +40,7 @@ class ProtectionLevel(str, Enum):
 class Protection:
     level: ProtectionLevel = ProtectionLevel.NONE
     reasons: List[str] = field(default_factory=list)
+    system: bool = False  # holds the running operating system
 
     @property
     def locked(self) -> bool:
