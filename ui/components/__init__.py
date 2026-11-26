@@ -1,11 +1,8 @@
-"""
-UI components for USB Doctor PRO.
-"""
+"""Application-specific UI building blocks."""
 
-from .sidebar import Sidebar
-from .scanner_screen import ScannerScreen
-from .device_table import DeviceTable
+from .details_panel import DetailsPanel
+from .device_list import DeviceList
+from .header_bar import HeaderBar
 from .log_panel import LogPanel
 
-__all__ = ['Sidebar', 'ScannerScreen', 'DeviceTable', 'LogPanel']
-
+__all__ = ["DetailsPanel", "DeviceList", "HeaderBar", "LogPanel"]

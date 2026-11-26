@@ -1,55 +1,16 @@
-# Quick Start Guide - USB Doctor PRO
-
-## Quick Installation
+# Quick Start
 
 ```bash
-cd ~/Documents/storage-doctor
-./install.sh
+./install.sh        # installs dependencies and a menu entry
+python3 main.py     # or launch "USB Doctor PRO" from the menu
 ```
 
-Or manually:
+1. Plug in a USB drive or SD card. It shows up on the left within a second.
+2. Choose **Format**, **Restore capacity**, **Make bootable** or **Unmount**.
+3. Confirm and enter your password once.
 
-```bash
-# Install dependencies
-sudo apt install python3-pyqt6 parted ntfs-3g exfatprogs gparted dosfstools util-linux
+USB Doctor keeps running in the system tray when you close the window, and starts there at login. It notifies you when a drive is plugged in. Use **Quit** in the tray menu (or `Ctrl+Q`) to exit.
 
-# Run the application
-python3 main.py
-```
+Drives marked **Protected** (your system disk and other internal disks) can't be changed. That's intentional.
 
-## First Run
-
-1. Launch the application
-2. Connect a USB device
-3. Click "🔄 Refresh Devices" if the device doesn't appear automatically
-4. Select the device from the table
-5. Choose an operation (Unmount, Format, etc.)
-
-## Key Features
-
-- **Auto-detection**: Devices are detected automatically when connected
-- **Safety first**: Internal disks are automatically protected
-- **Real-time logs**: Watch operations in the log panel
-- **Multiple formats**: Support for FAT32, exFAT, NTFS, and EXT4
-
-## Important Notes
-
-⚠️ **WARNING**: Formatting and bootable USB creation will erase all data on the device!
-
-✅ The application will prevent you from modifying internal disks automatically.
-
-## Troubleshooting
-
-**Device not showing?**
-- Ensure the device is properly connected
-- Click "Refresh Devices"
-- Check system logs: `dmesg | tail`
-
-**Permission errors?**
-- Ensure `pkexec` is installed: `sudo apt install policykit-1`
-- The app will prompt for password when needed
-
-**Format fails?**
-- Ensure the device is unmounted first
-- Check that required tools are installed (see packages.txt)
-
+Problems? Open **Activity** (`Ctrl+L`) to see what happened, or read `~/.usbdoctor/usbdoctor.log`.

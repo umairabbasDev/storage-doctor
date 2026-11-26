@@ -1,77 +1,71 @@
-"""
-Log panel component for USB Doctor PRO.
-"""
+"""Collapsible activity log at the bottom of the window."""
 
-from PyQt6.QtWidgets import QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit
-from PyQt6.QtGui import QFont
+import html
+from datetime import datetime
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextOption
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QVBoxLayout
+
+from ..animations import animate_height
+from ..qt_helpers import make_button
+from ..theme import color
+
+EXPANDED_HEIGHT = 220
+MAX_LINES = 2000
+LEVEL_TOKENS = {"ERROR": "danger_fg", "WARNING": "warning_fg", "DEBUG": "text_faint"}
 
 
 class LogPanel(QFrame):
-    """Log panel section component."""
-    
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setObjectName("logSection")
-        self.setup_ui()
-    
-    def setup_ui(self):
-        """Setup the log panel UI."""
-        log_layout = QVBoxLayout(self)
-        log_layout.setSpacing(15)
-        log_layout.setContentsMargins(25, 25, 25, 25)
-        
-        # Log header
-        log_header = QHBoxLayout()
-        
-        log_title = QLabel("▣ Activity Log")
-        log_title.setFont(QFont("", 16, QFont.Weight.Bold))
-        log_title.setStyleSheet("color: #1a1a1a;")
-        log_header.addWidget(log_title)
-        
-        log_header.addStretch()
-        
-        self.clear_log_btn = QPushButton("Clear")
-        self.clear_log_btn.setObjectName("clearLogBtn")
-        self.clear_log_btn.setMaximumWidth(80)
-        log_header.addWidget(self.clear_log_btn)
-        
-        log_layout.addLayout(log_header)
-        
-        # Log text area
-        log_card = QFrame()
-        log_card.setObjectName("logCard")
-        log_card_layout = QVBoxLayout(log_card)
-        log_card_layout.setContentsMargins(15, 15, 15, 15)
-        
-        self.log_text = QTextEdit()
-        self.log_text.setReadOnly(True)
-        self.log_text.setFont(QFont("Monospace", 9))
-        self.log_text.setObjectName("logText")
-        log_card_layout.addWidget(self.log_text)
-        
-        log_layout.addWidget(log_card)
-    
-    def log(self, message: str, level: str = "INFO"):
-        """Log a message to the GUI log panel."""
-        from datetime import datetime
-        timestamp = datetime.now().strftime("%H:%M:%S")
-        
-        # Modern color coding based on level with better shades
-        if level == "ERROR":
-            color = "#ef4444"  # Red
-        elif level == "WARNING":
-            color = "#f59e0b"  # Yellow/Orange
-        else:
-            color = "#10b981"  # Green
-        
-        formatted_message = f'<span style="color: {color}; font-weight: 500;">[{timestamp}] {message}</span>'
-        self.log_text.append(formatted_message)
-        
-        # Auto-scroll to bottom
-        scrollbar = self.log_text.verticalScrollBar()
-        scrollbar.setValue(scrollbar.maximum())
-    
-    def clear(self):
-        """Clear the log text."""
-        self.log_text.clear()
+        self.setObjectName("logPanel")
+        self.expanded = False
+        self.setMaximumHeight(0)
 
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 12, 20, 14)
+        layout.setSpacing(8)
+
+        header = QHBoxLayout()
+        title = QLabel("Activity")
+        title.setObjectName("panelHeading")
+        header.addWidget(title)
+        header.addStretch(1)
+        self.clear_button = make_button("Clear", "ghost")
+        self.clear_button.clicked.connect(self.clear)
+        header.addWidget(self.clear_button)
+        layout.addLayout(header)
+
+        self.view = QPlainTextEdit()
+        self.view.setObjectName("logView")
+        self.view.setReadOnly(True)
+        self.view.setMaximumBlockCount(MAX_LINES)
+        self.view.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        layout.addWidget(self.view)
+
+    def append(self, level: str, text: str) -> None:
+        stamp = datetime.now().strftime("%H:%M:%S")
+        ink = color(LEVEL_TOKENS.get(level, "text")).name()
+        faint = color("text_faint").name()
+        self.view.appendHtml(
+            f'<span style="color:{faint}">{stamp}</span>&nbsp;&nbsp;'
+            f'<span style="color:{ink}">{html.escape(text)}</span>'
+        )
+        bar = self.view.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
+    def clear(self) -> None:
+        self.view.clear()
+
+    def set_expanded(self, expanded: bool) -> None:
+        if expanded == self.expanded:
+            return
+        self.expanded = expanded
+        if expanded:
+            # At most a third of the window, so short windows keep their content.
+            target = max(120, min(EXPANDED_HEIGHT, self.window().height() // 3))
+            animate_height(self, self.maximumHeight(), target)
+        else:
+            animate_height(self, self.maximumHeight(), 0)

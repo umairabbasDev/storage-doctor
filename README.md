@@ -1,173 +1,82 @@
 # USB Doctor PRO
 
-A comprehensive GUI desktop application for managing USB and external storage devices on Parrot OS / Debian Linux.
+A desktop app for managing USB drives and SD cards on Debian, Parrot OS and Ubuntu: format, unmount, repair the capacity of a broken stick, and write bootable ISO images, without any risk to the disks your system runs on.
 
 ## Features
 
-- 🔍 **Device Detection**: Automatically detect USB and external storage devices
-- ⏏️ **Safe Unmount**: Safely unmount devices before removal
-- 💾 **Format Devices**: Format devices with FAT32, exFAT, NTFS, or EXT4 filesystems
-- 🔧 **Restore Full Capacity**: Delete all partitions and restore full device capacity
-- 💿 **Create Bootable USB**: Create bootable USB drives from ISO files
-- 📊 **Real-time Monitoring**: Monitor USB device insertion/removal in real-time
-- 🛡️ **Safety Checks**: Prevents accidental modification of internal disks
-- 📝 **Live Logging**: View command execution logs in real-time
+- **Sees every drive.** USB sticks, external HDD/SSDs, SD cards, internal SATA/NVMe disks and optical drives are all listed, and update instantly when you plug, unplug, mount or unmount something.
+- **Protects your system.** Internal disks, and any disk that holds the running system (`/`, `/boot`, `/home`, swap, live-boot media, or an open LUKS/LVM/RAID volume), are shown as **Protected**. They have no action buttons, and the privileged helper refuses to touch them even if asked directly.
+- **Extra care for OS drives.** An external drive with an installed OS (EFI, Windows or macOS partitions) can still be erased, but only after you type its device name.
+- **Format** as exFAT, FAT32, NTFS or ext4, with a volume name. ext4 drives are owned by you, not root.
+- **Restore capacity** wipes leftover partition tables (for example after writing an ISO) and rebuilds the drive at full size.
+- **Make bootable** writes an ISO or IMG with live progress, speed, time remaining and a Stop button.
+- **Lives in the system tray.** Plug in a drive and a notification pops up. Click it to open that drive. Closing the window keeps USB Doctor watching from the tray, and it can start there at login.
+- **One password prompt per action**, and the window never freezes. Everything runs in the background.
+- Light and dark themes that follow your desktop, with animations throughout.
 
-## Requirements
-
-- Python 3.8 or higher
-- PyQt6
-- Linux system utilities (parted, lsblk, udevadm, etc.)
-
-## Installation
-
-### For Parrot OS / Debian:
-
-1. **Install required packages:**
+## Install
 
 ```bash
-sudo apt update
-sudo apt install python3-pyqt6 parted ntfs-3g exfatprogs gparted dosfstools util-linux
+./install.sh
 ```
 
-2. **Clone or download this repository:**
+Or install the packages yourself:
 
 ```bash
-cd ~/Documents/storage-doctor
-```
-
-3. **Make the main script executable:**
-
-```bash
-chmod +x main.py
-```
-
-4. **Install the desktop entry (optional):**
-
-```bash
-# Copy the desktop file to applications directory
-cp usbdoctor.desktop ~/.local/share/applications/
-
-# Update the Exec and Icon paths in the desktop file to match your installation location
-# Edit ~/.local/share/applications/usbdoctor.desktop and update:
-# Exec=/path/to/storage-doctor/main.py
-# Icon=/path/to/storage-doctor/icon.png
-```
-
-5. **Run the application:**
-
-```bash
+sudo apt install python3-pyqt6 util-linux udev udisks2 pkexec parted \
+                 dosfstools exfatprogs ntfs-3g e2fsprogs
 python3 main.py
 ```
 
-Or launch from your application menu if you installed the desktop entry.
+`install.sh` also adds **USB Doctor PRO** to your application menu.
 
-## Usage
+## Using it
 
-### Basic Operations
+1. Plug in a drive. It appears under **Removable drives** and is selected automatically.
+2. Pick an action: **Unmount**, **Format**, **Restore capacity** or **Make bootable**.
+3. Confirm, and enter your password when the system asks.
 
-1. **Refresh Devices**: Click the "🔄 Refresh Devices" button to manually refresh the device list.
+| Shortcut | Action |
+| --- | --- |
+| `F5` / `Ctrl+R` | Scan again |
+| `Ctrl+L` | Show or hide the activity log |
+| `↑` / `↓` | Move between drives |
+| `Ctrl+Q` | Quit |
 
-2. **Unmount Device**: 
-   - Select a device from the table
-   - Click "⏏️ Unmount Selected"
-   - Confirm the action
+### System tray
 
-3. **Format Device**:
-   - Select a device from the table
-   - Choose a filesystem type (FAT32, exFAT, NTFS, EXT4) from the dropdown
-   - Click "💾 Format Device"
-   - Confirm the action (WARNING: This will erase all data!)
+When your desktop has a system tray (KDE, Xfce, MATE, Cinnamon; GNOME needs the *AppIndicator* extension):
 
-4. **Restore Full Capacity**:
-   - Select a device from the table
-   - Click "🔧 Restore Full Capacity"
-   - Confirm the action (WARNING: This will delete all partitions!)
+- Closing the window (X) hides it to the tray. Drive watching and any running operation continue.
+- Connecting a USB drive or SD card shows a notification. Click it to open the window on that drive.
+- The tray menu lists removable drives and has **Start at login** and **Quit**. `Ctrl+Q` also quits.
+- `install.sh` turns on **Start at login**. The app then starts hidden in the tray (`main.py --tray`).
+- Launching the app again just brings the existing window to the front.
 
-5. **Create Bootable USB**:
-   - Select a device from the table
-   - Click "💿 Create Bootable USB"
-   - Select an ISO file
-   - Confirm the action (WARNING: This will erase all data!)
+Without a tray, the X button quits as usual.
 
-### Safety Features
+Quitting during a format or ISO write doesn't cut it off halfway, which would ruin the drive. Instead you can choose **Close when finished**, or **Stop and close** for an ISO write.
 
-- **Protected Devices**: The application automatically protects internal disks (NVMe, eMMC, primary drives)
-- **Confirmation Dialogs**: All destructive operations require confirmation
-- **Real-time Validation**: Device safety is checked before any operation
+Set `USBDOCTOR_THEME=light` or `dark` to override the theme.
 
-## Logging
+## Logs
 
-Application logs are stored in `~/.usbdoctor/usbdoctor.log`. The GUI also displays live command execution logs in the bottom panel.
+The log is at `~/.usbdoctor/usbdoctor.log` (rotated at 1 MB). Click **Activity** to see it inside the app, and **Show details** in a progress dialog to see the exact commands.
 
 ## Troubleshooting
 
-### Permission Issues
-
-The application uses `pkexec` for privileged operations. If you encounter permission issues:
-
-1. Ensure `pkexec` is installed: `sudo apt install policykit-1`
-2. Check that your user is in the appropriate groups
-
-### Device Not Detected
-
-- Ensure the device is properly connected
-- Check that the device is recognized by the system: `lsblk`
-- Try refreshing the device list manually
-
-### Format Operation Fails
-
-- Ensure the device is unmounted first
-- Check that required filesystem tools are installed:
-  - FAT32: `dosfstools`
-  - exFAT: `exfatprogs`
-  - NTFS: `ntfs-3g`
-  - EXT4: Usually pre-installed
-
-## File Structure
-
-```
-storage-doctor/
-├── main.py              # Main application entry point
-├── ui.py                # UI implementation (PyQt6)
-├── device_manager.py    # Device detection and operations
-├── utils.py             # Utility functions and safety checks
-├── packages.txt         # Required system packages
-├── usbdoctor.desktop   # Desktop entry file
-├── icon.png            # Application icon
-└── README.md           # This file
-```
+- **"No password prompt is available"**: your desktop has no polkit agent running. Install and start one, such as `polkit-gnome` or `lxpolkit`.
+- **A filesystem is greyed out in the Format dialog**: its tool isn't installed. The dialog names the package to install.
+- **"Could not unmount"**: a file manager or terminal is still using the drive. Close it and try again.
 
 ## Development
 
-### Running from Source
-
 ```bash
-python3 main.py
+python3 -m unittest discover -s tests -t .
 ```
 
-### Dependencies
-
-- PyQt6 (GUI framework)
-- Standard Linux utilities (lsblk, parted, udevadm, etc.)
+See [STRUCTURE.md](STRUCTURE.md) for how the code is organised.
 
 ## License
 
-GPL-3.0
-
-## Contributing
-
-Contributions are welcome! Please ensure your code follows the existing style and includes appropriate safety checks.
-
-## Disclaimer
-
-**WARNING**: This application performs destructive operations on storage devices. Always backup important data before formatting or creating bootable USB drives. The developers are not responsible for data loss.
-
-## Support
-
-For issues, questions, or contributions, please refer to the project repository.
-
----
-
-**USB Doctor PRO** - Professional USB and storage device management for Linux
-
+GPL-3.0. Formatting and writing images erase data. Back up anything important first.

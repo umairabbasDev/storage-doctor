@@ -1,8 +1,10 @@
 python3-pyqt6
-parted
-ntfs-3g
-exfatprogs
-gparted
-dosfstools
 util-linux
-
+udev
+udisks2
+pkexec
+parted
+dosfstools
+exfatprogs
+ntfs-3g
+e2fsprogs

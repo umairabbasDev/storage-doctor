@@ -1,8 +1,6 @@
-"""
-UI modules for USB Doctor PRO.
-"""
+"""PyQt6 user interface for USB Doctor PRO."""
 
-from .main_window import USBDoctorMainWindow
+from .main_window import MainWindow
+from .theme import ThemeManager
 
-__all__ = ['USBDoctorMainWindow']
-
+__all__ = ["MainWindow", "ThemeManager"]

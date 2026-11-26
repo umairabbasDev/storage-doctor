@@ -2,13 +2,11 @@
 Version=1.0
 Type=Application
 Name=USB Doctor PRO
-GenericName=USB Device Manager
-Comment=Comprehensive USB and external storage device management tool
-Exec=python3 /home/umairabbas/Documents/storage-doctor/main.py
-Icon=/home/umairabbas/Documents/storage-doctor/icon.png
+GenericName=USB Drive Manager
+Comment=Format, repair and create bootable USB drives safely
+Exec=python3 @APP_DIR@/main.py
+Icon=@APP_DIR@/icon.png
 Terminal=false
-Categories=System;Utility;FileManager;
-Keywords=usb;storage;disk;format;bootable;
+Categories=System;Utility;
+Keywords=usb;storage;disk;format;bootable;iso;sd;
 StartupNotify=true
-MimeType=
-
